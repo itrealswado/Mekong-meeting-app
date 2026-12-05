@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mekong Business Forum: Live room</title>
+<style>
+:root{--bg:#0b1220;--panel:#141d30;--tile:#1c2740;--ink:#e8eef7;--muted:#98a8c0;--line:#2a3856;--teal:#2dd4bf;--red:#ef4444;--btn:#26324d;--btn-h:#334266;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef3f8;--panel:#fff;--tile:#dbe5f0;--ink:#0a1f3d;--muted:#4a5d78;--line:#cbd8e6;--teal:#0d9488;--btn:#e1e9f2;--btn-h:#d0dbe8;color-scheme:light}}
+:root[data-theme="light"]{--bg:#eef3f8;--panel:#fff;--tile:#dbe5f0;--ink:#0a1f3d;--muted:#4a5d78;--line:#cbd8e6;--teal:#0d9488;--btn:#e1e9f2;--btn-h:#d0dbe8;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;overflow:hidden}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button,input,select{font:inherit;color:inherit}
+.screen{height:100%;display:none}.screen.on{display:flex}
+#lobby{align-items:center;justify-content:center;gap:36px;padding:20px;overflow:auto;flex-wrap:wrap}
+.pv{width:min(640px,92vw)}
+.vbox{position:relative;aspect-ratio:16/9;background:var(--tile);border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.vbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.ctl{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:12px}
+.rb{width:48px;height:48px;border-radius:50%;border:0;background:var(--btn);display:grid;place-items:center;cursor:pointer}
+.rb:hover{background:var(--btn-h)}.rb.off{background:var(--red);color:#fff}.rb.act{background:var(--teal);color:#042f2c}
+.rb svg{width:22px;height:22px;fill:currentColor}
+.join{width:min(340px,92vw)}
+.join h1{font-size:1.6rem;margin:0 0 4px}.join p{color:var(--muted);margin:0 0 14px}
+label{display:grid;gap:4px;font-size:.88rem;color:var(--muted);margin-bottom:10px}
+input,select{padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;width:100%}
+.meter{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:2px 0 12px}
+.meter i{display:block;height:100%;width:0;background:var(--teal);transition:width .08s}
+.go{width:100%;padding:13px;border:0;border-radius:24px;background:var(--teal);color:#042f2c;font-weight:700;cursor:pointer}
+.go.sec{background:var(--btn);color:var(--ink);margin-bottom:10px}
+.st{font-size:.85rem;color:var(--muted);min-height:3em;margin-top:8px}
+#room{flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;gap:10px}
+.pill{font-size:.8rem;padding:2px 10px;border-radius:12px;background:var(--btn)}
+.pill.on{background:var(--teal);color:#042f2c}
+.main{flex:1;min-height:0;display:flex;gap:12px;padding:0 12px}
+.grid{flex:1;min-width:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));grid-auto-rows:minmax(150px,1fr);overflow:auto}
+.tile{position:relative;background:var(--tile);border-radius:12px;overflow:hidden;display:grid;place-items:center;border:3px solid transparent}
+.tile.speak{border-color:var(--teal)}
+.tile.pin{grid-column:1/-1;grid-row:span 2}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile video.mir{transform:scaleX(-1)}.tile video.scr{object-fit:contain;background:#000}
+.av{width:72px;height:72px;border-radius:50%;background:#1d4ed8;color:#fff;display:grid;place-items:center;font:700 1.5rem Georgia,serif}
+.nm{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;padding:3px 9px;border-radius:6px;font-size:.82rem;max-width:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hand{position:absolute;top:8px;right:8px;font-size:1.4rem}
+.cn{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;padding:2px 8px;border-radius:6px;font-size:.78rem}
+.side{width:320px;background:var(--panel);border-radius:12px;display:none;flex-direction:column;min-height:0;border:1px solid var(--line)}
+.side.on{display:flex}
+.side h2{font-size:1rem;margin:0;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.side h2 button{background:none;border:0;cursor:pointer;font-size:1.2rem;color:var(--muted)}
+.list{flex:1;overflow:auto;padding:12px 16px;display:grid;gap:10px;align-content:start;font-size:.92rem}
+.msg small{color:var(--muted);display:block}
+.cf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.cf button{border:0;background:var(--teal);color:#042f2c;border-radius:8px;padding:0 14px;font-weight:700;cursor:pointer}
+.bar{display:flex;justify-content:center;gap:12px;padding:14px;flex-wrap:wrap}
+.bar .rb{width:52px;height:52px}
+.leave{background:var(--red);color:#fff}.leave:hover{background:#dc2626}
+.note{font-size:.8rem;color:var(--muted);text-align:center;padding:0 12px 4px;min-height:1.2em}
+#end{align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center}
+@media (max-width:760px){.side{position:fixed;inset:60px 10px 90px;width:auto;z-index:5}.av{width:56px;height:56px;font-size:1.2rem}}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<main id="lobby" class="screen on">
+  <div class="pv"><div class="vbox"><video id="lvid" autoplay muted playsinline hidden></video><div class="av" id="lav">Y</div>
+    <div class="ctl"><button class="rb" id="lmic"></button><button class="rb" id="lcam"></button></div></div></div>
+  <div class="join">
+    <h1>Ready to join?</h1>
+    <p>Mekong Business Forum 2027, live room</p>
+    <label>Your name<input id="nm" placeholder="Enter your name" autocomplete="name" maxlength="40"></label>
+    <label>Meeting room<input id="rm" maxlength="40" autocomplete="off"></label><label id="pwl" hidden>Password<input id="pw" type="password" autocomplete="off"></label>
+    <button class="go sec" id="en" type="button">Enable camera and microphone</button>
+    <label>Camera<select id="selc"></select></label>
+    <label>Microphone<select id="selm"></select></label>
+    <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+    <button class="go" id="go">Join now</button>
+    <button class="go sec" id="inv" type="button" style="margin-top:10px">Copy invite link</button>
+    <div class="st" id="lst" role="status"></div>
+  </div>
+</main>
+
+<div id="room" class="screen">
+  <div class="top"><b>Mekong Business Forum 2027</b><span><span class="pill" id="pill">Connecting</span> <span id="clock">00:00</span></span></div>
+  <div class="main">
+    <div class="grid" id="grid"></div>
+    <aside class="side" id="chat"><h2>Chat<button data-close aria-label="Close chat">×</button></h2><div class="list" id="msgs"></div><form class="cf" id="cform"><input id="cin" placeholder="Send a message" aria-label="Message" maxlength="500"><button>Send</button></form></aside>
+    <aside class="side" id="ppl"><h2>People<button data-close aria-label="Close people">×</button></h2><div class="list" id="plist"></div></aside>
+  </div>
+  <div class="note" id="note"></div>
+  <div class="bar">
+    <button class="rb" id="bmic"></button><button class="rb" id="bcam"></button><button class="rb" id="bshare" aria-label="Share screen"></button>
+    <button class="rb" id="bhand" aria-label="Raise hand"></button><button class="rb" id="bchat" aria-label="Chat"></button><button class="rb" id="bppl" aria-label="People"></button>
+    <button class="rb leave" id="bleave" aria-label="Leave meeting"></button>
+  </div>
+</div>
+
+<main id="end" class="screen"><h1>You left the meeting</h1><button class="go" id="rejoin" style="max-width:240px">Rejoin</button></main>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var I={mic:'<path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/>',
+micoff:'<path d="M19 11h-2a5 5 0 0 1-.7 2.5l1.5 1.5A7 7 0 0 0 19 11zM15 11V5a3 3 0 0 0-5.9-.8L15 10.1zM4.3 3 3 4.3l6 6V11a3 3 0 0 0 4.3 2.7l1.5 1.5a5 5 0 0 1-7.8-4.2H5a7 7 0 0 0 6 6.9V21h2v-3.1c.9-.1 1.7-.4 2.4-.8L19.7 21l1.3-1.3z"/>',
+cam:'<path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/>',
+camoff:'<path d="M21 6.5l-4 4V7a1 1 0 0 0-1-1H9.8L21 17.2zM3.3 2 2 3.3 4.7 6H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12c.2 0 .4 0 .5-.1L20.7 22l1.3-1.3z"/>',
+share:'<path d="M20 3H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h4v2h8v-2h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 11h-2V9.8L9.4 11.4 8 10l4-4 4 4-1.4 1.4-1.6-1.6z"/>',
+hand:'<path d="M21 8a2 2 0 0 0-3-1.700V5a2 2 0 0 0-5-1V4a2 2 0 0 0-5 2v7l-1.500-2.200a1.500 1.500 0 0 0-2.400 1.800L8 19c1 1.800 2.800 3 5 3a7 7 0 0 0 7-7z"/>',
+chat:'<path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>',
+ppl:'<path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.200.9 2 2 2 3.400V19h6v-2.500c0-2.300-4.700-3.500-7-3.500z"/>',
+end:'<path d="M12 9C9.400 9 7 9.500 4.700 10.500a2 2 0 0 0-1 2.300l.4 1.800a1 1 0 0 0 1.200.8l2.600-.6a1 1 0 0 0 .8-1v-1.700a11 11 0 0 1 7.200 0v1.700a1 1 0 0 0 .8 1l2.600.6a1 1 0 0 0 1.200-.8l.4-1.800a2 2 0 0 0-1-2.300C16.900 9.500 14.500 9 12 9z"/>'};
+function svg(k){return '<svg viewBox="0 0 24 24">'+I[k]+'</svg>'}
+var SERVER_URL='';/* Leave empty when server.js serves this page. If this page lives on GitHub Pages, put your server address here, e.g. https://forum-live.onrender.com */
+var API=(SERVER_URL||'').replace(/\/$/,'');
+var ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+var room=null,myPeer=null,stream=null,screen=null,ctx=null,raf=0,micOn=true,camOn=true,hand=false,joined=false,myName='Guest',rem={},tiles={},bufs={},t0=0,clk=0,rty=0,lvlNow=0;
+
+function hasV(){return !!(stream&&stream.getVideoTracks().length)}
+function icons(){
+ [['lmic','bmic'],['lcam','bcam']].forEach(function(ids,n){var on=n?camOn:micOn;ids.forEach(function(id){var b=$(id);b.innerHTML=svg(n?(on?'cam':'camoff'):(on?'mic':'micoff'));b.classList.toggle('off',!on);b.setAttribute('aria-label',n?(on?'Turn off camera':'Turn on camera'):(on?'Mute microphone':'Unmute microphone'))})});
+ $('bshare').innerHTML=svg('share');$('bshare').classList.toggle('act',!!screen);
+ $('bhand').innerHTML=svg('hand');$('bhand').classList.toggle('act',hand);
+ $('bchat').innerHTML=svg('chat');$('bppl').innerHTML=svg('ppl');$('bleave').innerHTML=svg('end');
+}
+function pub(){if(room&&joined)room.presence({in:true,name:myName,mic:micOn,cam:(hasV()&&camOn)||!!screen,hand:hand,share:!!screen}).catch(function(){})}
+function apply(){
+ if(stream){stream.getAudioTracks().forEach(function(t){t.enabled=micOn});stream.getVideoTracks().forEach(function(t){t.enabled=camOn})}
+ var v=hasV()&&camOn;$('lvid').hidden=!v;$('lav').style.display=v?'none':'grid';
+ icons();pub();if(joined)renderGrid();
+}
+function stopStream(){try{if(raf)cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(function(t){t.stop()});if(ctx)ctx.close()}catch(e){}stream=null;ctx=null;raf=0}
+async function devices(){
+ try{var d=await navigator.mediaDevices.enumerateDevices(),c=$('selc'),m=$('selm');c.innerHTML='';m.innerHTML='';
+ d.forEach(function(x,i){if(x.kind!=='videoinput'&&x.kind!=='audioinput')return;var o=document.createElement('option');o.value=x.deviceId;o.textContent=x.label||(x.kind==='videoinput'?'Camera ':'Microphone ')+(i+1);(x.kind==='videoinput'?c:m).appendChild(o)});
+ if(stream){var v=stream.getVideoTracks()[0],a=stream.getAudioTracks()[0];if(v&&v.getSettings().deviceId)c.value=v.getSettings().deviceId;if(a&&a.getSettings().deviceId)m.value=a.getSettings().deviceId}}catch(e){}
+}
+async function getMedia(){
+ var st=$('lst');stopStream();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.textContent='This browser can’t use camera or microphone here. Use current Chrome, Edge, Safari or Firefox over https.';apply();return}
+ var cid=$('selc').value,mid=$('selm').value;
+ var vc=cid?{deviceId:{ideal:cid}}:true,ac=mid?{deviceId:{ideal:mid}}:true,tries=[{video:vc,audio:ac},{video:vc,audio:false},{video:false,audio:ac}],err=null;
+ for(var i=0;i<tries.length;i++){
+  try{stream=await navigator.mediaDevices.getUserMedia(tries[i]);break}
+  catch(e){err=err||e;if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))break}
+ }
+ if(stream){
+  $('lvid').srcObject=stream;$('lvid').play().catch(function(){});
+  var hv=hasV(),ha=stream.getAudioTracks().length;
+  st.textContent=hv&&ha?'Camera and microphone are ready.':hv?'Camera ready. No microphone was found or allowed.':'Microphone ready. No camera was found or allowed.';
+  await devices();meter();
+ }else{
+  var n=err&&err.name;
+  st.textContent=(n==='NotAllowedError'||n==='SecurityError')?'Camera and microphone are blocked. Click the camera icon in the address bar and choose Allow, then press the Enable button. If you’re viewing this inside the Claude chat preview, open the page link in its own browser tab.'
+  :n==='NotFoundError'?'No camera or microphone was found. Plug one in, then press Enable again. You can still join and listen.'
+  :n==='NotReadableError'?'Your camera or mic is being used by another app. Close it and press Enable again.'
+  :'Couldn’t start your devices ('+(n||'unknown error')+'). You can still join and listen.';
+ }
+ apply();
+}
+function meter(){
+ try{if(!stream||!stream.getAudioTracks().length)return;var AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();if(ctx.resume)ctx.resume();
+ var an=ctx.createAnalyser();an.fftSize=256;ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())).connect(an);var d=new Uint8Array(an.frequencyBinCount);
+ (function loop(){an.getByteFrequencyData(d);var s=0;for(var i=0;i<d.length;i++)s+=d[i];lvlNow=micOn?s/d.length:0;$('lvl').style.width=Math.min(100,lvlNow*1.8)+'%';
+  if(tiles.me)tiles.me.el.classList.toggle('speak',lvlNow>18);raf=requestAnimationFrame(loop)})();}catch(e){}
+}
+function ini(n){var p=(n||'?').trim().split(/\s+/);return((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
+function track(k){if(k==='video'){if(screen)return screen.getVideoTracks()[0]||null;return stream&&stream.getVideoTracks()[0]||null}return stream&&stream.getAudioTracks()[0]||null}
+
+/* ---------- WebRTC signalling over the room capability ---------- */
+function send(to,o){if(!room)return;var s=JSON.stringify(o),id=Math.random().toString(36).slice(2,8),n=Math.ceil(s.length/2400);
+ for(var i=0;i<n;i++)room.emit('sig',{to:to,id:id,i:i,n:n,d:s.slice(i*2400,(i+1)*2400)}).catch(function(){})}
+function onSig(m){var d=m.data;if(!d||m.isMe||!joined||d.to!==myPeer||typeof d.d!=='string')return;
+ var k=m.peer+d.id,b=bufs[k]||(bufs[k]={n:d.n,p:[],c:0});if(b.p[d.i]==null){b.p[d.i]=d.d;b.c++}
+ if(b.c===b.n){delete bufs[k];try{handle(m.peer,JSON.parse(b.p.join('')))}catch(e){}}}
+function mk(id,sid){var r=rem[id];if(r.pc){try{r.pc.close()}catch(e){}}
+ var pc=new RTCPeerConnection(ICE);r.pc=pc;r.sid=sid;r.t=Date.now();r.ice=[];r.stream=new MediaStream();
+ pc.onicecandidate=function(e){if(e.candidate)send(id,{t:'ice',sid:sid,c:e.candidate.toJSON()})};
+ pc.ontrack=function(e){r.stream.addTrack(e.track);renderGrid()};
+ pc.onconnectionstatechange=function(){renderGrid()};return pc}
+async function connect(id){var r=rem[id];if(!r)return;var sid=Math.random().toString(36).slice(2,8),pc=mk(id,sid);
+ try{for(var k of ['audio','video']){var tr=pc.addTransceiver(k,{direction:'sendrecv'});await tr.sender.replaceTrack(track(k))}
+  var o=await pc.createOffer();await pc.setLocalDescription(o);send(id,{t:'offer',sid:sid,s:pc.localDescription.sdp})}catch(e){}}
+function flush(r){r.ice.splice(0).forEach(function(c){r.pc.addIceCandidate(c).catch(function(){})})}
+async function handle(id,o){
+ if(!room.peers().some(function(p){return p.peer===id}))return;
+ var r=rem[id]||(rem[id]={ice:[],stream:new MediaStream()});
+ if(o.t==='offer'){var pc=mk(id,o.sid);await pc.setRemoteDescription({type:'offer',sdp:o.s});
+  pc.getTransceivers().forEach(function(tr){tr.direction='sendrecv';tr.sender.replaceTrack(track(tr.receiver.track.kind)).catch(function(){})});
+  var a=await pc.createAnswer();await pc.setLocalDescription(a);send(id,{t:'answer',sid:o.sid,s:pc.localDescription.sdp});flush(r)}
+ else if(o.t==='answer'){if(r.pc&&r.sid===o.sid&&r.pc.signalingState==='have-local-offer'){await r.pc.setRemoteDescription({type:'answer',sdp:o.s});flush(r)}}
+ else if(o.t==='ice'&&r.sid===o.sid&&o.c){if(r.pc&&r.pc.remoteDescription)r.pc.addIceCandidate(o.c).catch(function(){});else r.ice.push(o.c)}
+ renderGrid();
+}
+function swapVideo(){Object.keys(rem).forEach(function(id){var pc=rem[id].pc;if(!pc)return;var tr=pc.getTransceivers().find(function(x){return x.receiver.track&&x.receiver.track.kind==='video'});if(tr)tr.sender.replaceTrack(track('video')).catch(function(){})})}
+function closePeer(id){var r=rem[id];if(r&&r.pc){try{r.pc.close()}catch(e){}}delete rem[id]}
+function sync(){
+ if(!room||!joined)return;var ps=room.peers();
+ ps.forEach(function(p){if(p.isMe||p.kind!=='viewer')return;if(p.presence&&p.presence.in&&!rem[p.peer]){rem[p.peer]={ice:[],stream:new MediaStream()};if(myPeer&&myPeer<p.peer)connect(p.peer)}});
+ Object.keys(rem).forEach(function(id){var p=ps.find(function(x){return x.peer===id});if(!p||(p.presence&&p.presence.in===false))closePeer(id)});
+ renderGrid();renderPeople();
+}
+function retry(){if(!joined)return;Object.keys(rem).forEach(function(id){var r=rem[id],st=r.pc&&r.pc.connectionState;
+ if(myPeer&&myPeer<id&&(!r.pc||st==='failed'||st==='closed'||(st!=='connected'&&Date.now()-r.t>12000)))connect(id)})}
+
+/* ---------- UI ---------- */
+function tile(key){if(tiles[key])return tiles[key];var d=document.createElement('div');d.className='tile';
+ d.innerHTML='<video autoplay playsinline></video><div class="av"></div><div class="nm"></div><div class="hand" hidden>✋</div><div class="cn" hidden></div>';$('grid').appendChild(d);
+ return tiles[key]={el:d,v:d.querySelector('video'),av:d.querySelector('.av'),nm:d.querySelector('.nm'),h:d.querySelector('.hand'),cn:d.querySelector('.cn')}}
+function setTile(key,o){var t=tile(key);if(t.v.srcObject!==o.stream)t.v.srcObject=o.stream||null;t.v.muted=!!o.muted;
+ t.v.style.display=o.show?'block':'none';t.v.className=(o.mirror?'mir ':'')+(o.contain?'scr':'');t.av.style.display=o.show?'none':'grid';t.av.textContent=ini(o.name);
+ t.nm.textContent=(o.name||'Guest')+(o.me?' (You)':'')+(o.mic===false?' (muted)':'');t.h.hidden=!o.hand;t.cn.hidden=!o.status;t.cn.textContent=o.status||'';
+ t.el.classList.toggle('pin',!!o.pin);if(o.show&&t.v.paused)t.v.play().catch(function(){})}
+function renderGrid(){
+ if(!joined)return;var keep={me:1};
+ if(screen){keep.scr=1;setTile('scr',{name:'Your screen',stream:screen,show:true,contain:true,pin:true,muted:true})}
+ setTile('me',{name:myName,me:true,stream:stream,show:hasV()&&camOn,mirror:true,muted:true,mic:micOn,hand:hand});
+ var ps=room?room.peers():[];
+ Object.keys(rem).forEach(function(id){var p=ps.find(function(x){return x.peer===id});if(!p)return;var pr=p.presence||{},r=rem[id],ok=r.pc&&r.pc.connectionState==='connected';
+  keep[id]=1;setTile(id,{name:String(pr.name||'Guest').slice(0,40),stream:r.stream,show:!!(pr.cam&&r.stream&&r.stream.getVideoTracks().length),contain:!!pr.share,pin:!!pr.share,mic:pr.mic,hand:pr.hand,status:ok?'':'Connecting…'})});
+ Object.keys(tiles).forEach(function(k){if(!keep[k]){tiles[k].el.remove();delete tiles[k]}});
+ var n=Object.keys(rem).length;$('note').textContent=n?'':'Waiting for others to join. Send them the invite link.';
+}
+function renderPeople(){var l=$('plist');l.innerHTML='';var add=function(t){var d=document.createElement('div');d.textContent=t;l.appendChild(d)};add(myName+' (You)');
+ var ps=room?room.peers():[];Object.keys(rem).forEach(function(id){var p=ps.find(function(x){return x.peer===id});if(p)add(String((p.presence&&p.presence.name)||'Guest').slice(0,40))})}
+function addMsg(name,text,me){var d=document.createElement('div');d.className='msg';var s=document.createElement('small');s.textContent=(me?'You':name)+', '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});var p=document.createElement('div');p.textContent=text;d.appendChild(s);d.appendChild(p);$('msgs').appendChild(d);$('msgs').scrollTop=1e9}
+function show(id){['lobby','room','end'].forEach(function(s){$(s).classList.toggle('on',s===id)})}
+function rid(){return Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6)}
+function clean(v){return String(v||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)}
+function makeRoom(name,key){
+ var id=rid(),me={peer:id,isMe:true,sameTab:true,kind:'viewer',presence:{}},others={},hs={},pls=[],cls=[],conn=false,es=null;
+ var q='?room='+encodeURIComponent(name)+'&id='+id+(key?'&key='+encodeURIComponent(key):'');
+ function list(){var a=[me];for(var k in others)a.push(others[k]);return a}
+ function fire(){var l=list();pls.forEach(function(f){f({peers:l})})}
+ function deliver(t,m){(hs[t]||[]).forEach(function(f){f(m)})}
+ function post(b){return fetch(API+'/send'+q,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw new Error(r.status)})}
+ function peer(p,st){return{peer:p,isMe:false,sameTab:false,kind:'viewer',presence:st||{}}}
+ return{id:id,
+  peers:list,
+  on:function(t,f){(hs[t]=hs[t]||[]).push(f)},
+  onPeers:function(f){pls.push(f)},
+  onConnection:function(f){cls.push(f)},
+  connected:function(){return conn},
+  emit:function(t,d){var b={topic:t,data:d};if(d&&d.to)b.to=d.to;else deliver(t,{topic:t,data:d,peer:id,isMe:true,sameTab:true});return post(b)},
+  presence:function(p){for(var k in p){if(p[k]===null)delete me.presence[k];else me.presence[k]=p[k]}fire();return post({topic:'__state',data:me.presence})},
+  open:function(){es=new EventSource(API+'/events'+q);
+   es.onopen=function(){conn=true;cls.forEach(function(f){f(true)});post({topic:'__state',data:me.presence}).catch(function(){})};
+   es.onerror=function(){conn=false;cls.forEach(function(f){f(false)})};
+   es.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.type==='welcome'){others={};m.peers.forEach(function(p){others[p.id]=peer(p.id,p.state)});fire()}
+    else if(m.type==='join'){others[m.id]=peer(m.id,m.state);fire()}
+    else if(m.type==='leave'){delete others[m.id];fire()}
+    else if(m.type==='msg'){if(m.topic==='__state'){if(others[m.from]){others[m.from]=peer(m.from,m.data);fire()}}
+     else deliver(m.topic,{topic:m.topic,data:m.data,peer:m.from,isMe:false,sameTab:false,kind:'viewer'})}}},
+  close:function(){if(es)es.close()}}
+}
+async function join(){
+ var st=$('lst'),name=clean($('rm').value)||'main',key=$('pw').value,g=$('go');g.disabled=true;
+ try{var r=await fetch(API+'/check?room='+encodeURIComponent(name)+'&key='+encodeURIComponent(key));
+  if(r.status===401){st.textContent='Wrong password.';g.disabled=false;return}
+  if(r.status===503){st.textContent='This meeting is full.';g.disabled=false;return}
+  if(!r.ok)throw 0;
+  try{var cf=await(await fetch(API+'/config')).json();if(cf.iceServers)ICE={iceServers:cf.iceServers}}catch(e){}
+ }catch(e){st.textContent='Can’t reach the meeting server. Open this page from your server’s address and check your connection.';g.disabled=false;return}
+ g.disabled=false;
+ myName=($('nm').value.trim()||'Guest').slice(0,40);room=makeRoom(name,key);myPeer=room.id;
+ room.on('sig',onSig);
+ room.on('chat',function(m){var d=m.data;if(d&&typeof d.text==='string')addMsg(String(d.name||'Guest').slice(0,40),d.text.slice(0,500),m.isMe)});
+ room.onPeers(function(){sync()});
+ room.onConnection(function(c){$('pill').textContent=c?'Live':'Reconnecting';$('pill').classList.toggle('on',c)});
+ joined=true;room.open();show('room');t0=Date.now();
+ clearInterval(clk);clk=setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+ clearInterval(rty);rty=setInterval(retry,4000);
+ pub();icons();renderGrid();renderPeople();setTimeout(sync,600);
+}
+function stopShare(){if(!screen)return;screen.getTracks().forEach(function(t){t.stop()});screen=null;swapVideo();icons();pub();renderGrid()}
+async function share(){
+ if(screen){stopShare();return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){alert('Screen sharing isn’t supported on this device or browser.');return}
+ try{screen=await navigator.mediaDevices.getDisplayMedia({video:true});screen.getVideoTracks()[0].addEventListener('ended',stopShare);swapVideo();icons();pub();renderGrid()}
+ catch(e){screen=null;if(!e||e.name!=='NotAllowedError')alert('Couldn’t start screen sharing.')}}
+function panel(id){var p=$(id),o=!p.classList.contains('on');$('chat').classList.remove('on');$('ppl').classList.remove('on');if(o)p.classList.add('on')}
+function leave(){if(screen){screen.getTracks().forEach(function(t){t.stop()});screen=null}
+ joined=false;if(room){try{room.close()}catch(e){}room=null}Object.keys(rem).forEach(closePeer);stopStream();clearInterval(clk);clearInterval(rty);
+ Object.keys(tiles).forEach(function(k){tiles[k].el.remove();delete tiles[k]});hand=false;show('end')}
+
+$('lmic').onclick=$('bmic').onclick=function(){micOn=!micOn;apply()};
+$('lcam').onclick=$('bcam').onclick=function(){camOn=!camOn;apply()};
+$('bshare').onclick=share;$('bhand').onclick=function(){hand=!hand;icons();pub();renderGrid()};
+$('bchat').onclick=function(){panel('chat')};$('bppl').onclick=function(){panel('ppl')};$('bleave').onclick=leave;
+$('go').onclick=join;$('en').onclick=getMedia;$('selc').onchange=$('selm').onchange=getMedia;
+document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){$('chat').classList.remove('on');$('ppl').classList.remove('on')}});
+$('cform').onsubmit=function(e){e.preventDefault();var t=$('cin').value.trim();if(!t)return;$('cin').value='';
+ if(room)room.emit('chat',{name:myName,text:t}).catch(function(){});else addMsg(myName,t,true)};
+$('rejoin').onclick=function(){micOn=true;camOn=true;show('lobby');getMedia()};
+window.addEventListener('pagehide',function(){try{if(room)room.close()}catch(e){}stopStream()});
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',function(){devices()});
+icons();getMedia();
+
+var qs=new URLSearchParams(location.search);
+$('rm').value=clean(qs.get('room'))||'main';
+fetch(API+'/config').then(function(r){return r.json()}).then(function(c){$('pwl').hidden=!c.protected}).catch(function(){$('lst').textContent='Can’t reach the meeting server. If this page is on GitHub Pages, set SERVER_URL near the top of the script to your server’s address.'});
+$('inv').onclick=async function(){var u=location.origin+location.pathname+'?room='+encodeURIComponent(clean($('rm').value)||'main');
+ try{await navigator.clipboard.writeText(u);$('lst').textContent='Invite link copied: '+u}catch(e){$('lst').textContent='Copy this invite link: '+u}};
+</script>
+</body>
+</html>

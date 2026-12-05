@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: forum-live
+    runtime: node
+    plan: free
+    buildCommand: echo "nothing to build"
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: MAX_PEOPLE
+        value: "12"
