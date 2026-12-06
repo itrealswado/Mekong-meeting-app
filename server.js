@@ -6,16 +6,27 @@ const MAX = parseInt(process.env.MAX_PEOPLE, 10) || 12;
 const HTML = fs.readFileSync(path.join(__dirname, 'index.html'));
 const rooms = new Map();
 const clean = s => String(s || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
-const ice = () => {
+let cache = { t: 0, v: null };
+const base = () => {
   const s = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
   if (process.env.TURN_URL) s.push({ urls: process.env.TURN_URL.split(','), username: process.env.TURN_USER || '', credential: process.env.TURN_PASS || '' });
   return s;
 };
+// Optional: METERED_URL = https://YOURAPP.metered.live/api/v1/turn/credentials?apiKey=YOURKEY
+async function ice() {
+  if (!process.env.METERED_URL) return base();
+  if (cache.v && Date.now() - cache.t < 600000) return cache.v;
+  try {
+    const r = await fetch(process.env.METERED_URL), j = await r.json();
+    if (Array.isArray(j) && j.length) { cache = { t: Date.now(), v: base().concat(j) }; return cache.v; }
+  } catch (e) { console.log('TURN fetch failed:', e.message); }
+  return base();
+}
 const out = (c, o) => { try { c.res.write('data: ' + JSON.stringify(o) + '\n\n'); } catch (e) {} };
 const ORIGIN = process.env.ALLOWED_ORIGIN || '*';
 const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
 
-http.createServer((req, res) => {
+http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   const room = clean(u.searchParams.get('room')) || 'main';
   const id = clean(u.searchParams.get('id'));
@@ -28,7 +39,7 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Permissions-Policy': 'camera=(self), microphone=(self), display-capture=(self)' });
     return res.end(HTML);
   }
-  if (u.pathname === '/config') return json(res, 200, { protected: !!PASS, iceServers: ice() });
+  if (u.pathname === '/config') return json(res, 200, { protected: !!PASS, iceServers: await ice() });
   if (u.pathname === '/health') return json(res, 200, { ok: true });
   if (u.pathname === '/check') {
     if (!authed) return json(res, 401, { error: 'password' });

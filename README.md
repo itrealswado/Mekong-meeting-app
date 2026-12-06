@@ -24,6 +24,7 @@ GitHub Pages only serves static files, so `server.js` cannot run there.
 - `MEETING_PASSWORD`: ask everyone for a password
 - `MAX_PEOPLE`: people per room (default 12)
 - `ALLOWED_ORIGIN`: restrict which website may use the server (default: any)
-- `TURN_URL`, `TURN_USER`, `TURN_PASS`: relay server for people behind strict networks
+- `METERED_URL`: easiest relay setup. Sign up free at metered.ca, create an app, and paste its credentials address here: `https://YOURAPP.metered.live/api/v1/turn/credentials?apiKey=YOURKEY`
+- `TURN_URL`, `TURN_USER`, `TURN_PASS`: any other relay server (use instead of METERED_URL)
 
 Best for up to about 6 people on camera.
