@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mekong Business Forum: Live room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#110c20;--ink:#f6f1ff;--muted:#b9afd3;--panel:rgba(255,255,255,.08);--tile:rgba(255,255,255,.06);--line:rgba(255,255,255,.15);--btn:rgba(255,255,255,.12);--btn-h:rgba(255,255,255,.22);--amber:#ffb020;--coral:#ff5470;--teal:#34e0b4;--red:#ff4d6a;--on-amber:#1c1203;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f7f3ff;--ink:#1b1030;--muted:#6b5f86;--panel:rgba(255,255,255,.72);--tile:rgba(255,255,255,.6);--line:rgba(27,16,48,.14);--btn:rgba(27,16,48,.08);--btn-h:rgba(27,16,48,.16);--teal:#0f9d7a;color-scheme:light}}
@@ -96,6 +99,80 @@ input::placeholder{color:var(--muted)}
 .back{display:inline-block;margin-bottom:10px;color:var(--muted);text-decoration:none;font-size:.9rem}
 details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0}
 .steps{counter-reset:s;display:grid;gap:14px;margin-top:20px}.steps .card{position:relative;padding-left:64px}.steps .card:before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:16px;width:32px;height:32px;border-radius:12px;background:var(--amber);color:var(--on-amber);display:grid;place-items:center;font-weight:700}
+</style>
+<style id="theme-override">
+/* ============ DARK: black, burgundy glow, orange accent, Inter Tight ============ */
+:root{
+  --font:"Inter Tight","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --bg:#0b0b0c;--ink:#f5f2ef;--muted:#9a948f;
+  --panel:rgba(24,24,27,.78);--tile:rgba(255,255,255,.05);--soft:rgba(232,67,28,.14);
+  --line:rgba(255,255,255,.09);--btn:rgba(255,255,255,.08);--btn-h:rgba(255,255,255,.16);
+  --amber:#ff6a1a;--coral:#ff5a3c;--teal:#3ddc84;--red:#ff4d4d;--on-amber:#1a0a00;
+  --pri-bg:linear-gradient(90deg,#ffc21a,#ff6a1a);
+  --bg-img:radial-gradient(900px 620px at 100% -10%,rgba(150,15,25,.6),transparent 62%),radial-gradient(700px 520px at -10% 112%,rgba(232,67,28,.2),transparent 60%);
+  --shadow:0 24px 70px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+/* ============ LIGHT: pale sage glass, big radii, blue action, Outfit ============ */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --font:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;
+  --bg:#eef2ea;--ink:#1b1d1a;--muted:#7a7f76;
+  --panel:rgba(255,255,255,.62);--tile:rgba(255,255,255,.55);--soft:#d5e6c4;
+  --line:rgba(27,29,26,.08);--btn:rgba(27,29,26,.06);--btn-h:rgba(27,29,26,.12);
+  --amber:#2f80f5;--coral:#ff6b57;--teal:#2e9e5b;--red:#ef4444;--on-amber:#fff;
+  --pri-bg:#2f80f5;
+  --bg-img:linear-gradient(180deg,#f7f8f5 0%,#e6eedb 60%,#d3e4bf 100%);
+  --shadow:0 12px 40px rgba(60,80,40,.12);
+  color-scheme:light;
+}}
+:root[data-theme="light"]{
+  --font:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;
+  --bg:#eef2ea;--ink:#1b1d1a;--muted:#7a7f76;
+  --panel:rgba(255,255,255,.62);--tile:rgba(255,255,255,.55);--soft:#d5e6c4;
+  --line:rgba(27,29,26,.08);--btn:rgba(27,29,26,.06);--btn-h:rgba(27,29,26,.12);
+  --amber:#2f80f5;--coral:#ff6b57;--teal:#2e9e5b;--red:#ef4444;--on-amber:#fff;
+  --pri-bg:#2f80f5;
+  --bg-img:linear-gradient(180deg,#f7f8f5 0%,#e6eedb 60%,#d3e4bf 100%);
+  --shadow:0 12px 40px rgba(60,80,40,.12);
+  color-scheme:light;
+}
+body{background:var(--bg-img),var(--bg);font-family:var(--font);letter-spacing:-.005em}
+button,input,select{font-family:inherit}
+.join h1,.pg h1,.pg h2,.brand,.av,#end h1{font-family:var(--font);letter-spacing:-.03em}
+.join h1{font-weight:700;font-size:1.9rem}
+.pg h1{font-weight:700;letter-spacing:-.04em}
+.pg h2{font-weight:600}
+.vbox,.join,.panel,.dock,.mh2,.tray{box-shadow:var(--shadow)}
+.vbox,.join{border-radius:34px}
+.panel{border-radius:30px}
+.card{border-radius:30px;padding:22px}
+.cards .card:first-child{background:var(--soft)}
+.tile{border-radius:32px;background:var(--tile)}
+.mh2{border-radius:28px;padding:10px 18px}
+.tray{border-radius:999px}
+.chip,.pill{border-radius:999px;padding:5px 14px}
+input,select{border-radius:999px;padding:12px 18px}
+.meter,.meter i,.sw,.nm,.cn{border-radius:999px}
+.nm{padding:5px 14px}
+.go,.btn,.chip.pri,.cf button,.rb.act,.bub.me,.steps .card:before{background:var(--pri-bg);color:var(--on-amber)}
+.go,.btn{border-radius:999px;font-weight:600;padding:14px 24px}
+.go.sec,.btn.sec{background:var(--btn);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red);color:#fff}
+.cf button{border-radius:999px;padding:0 20px}
+.steps .card:before{border-radius:50%}
+.rb{border-radius:50%;border-color:transparent}
+.rb.off{background:var(--red);color:#fff}
+.dock{border-radius:999px;padding:10px 14px;gap:10px}
+.dock .rb{width:62px;height:62px;border-radius:50%}
+.dock .rb.leave,.leave{background:var(--red);color:#fff}
+.dock .rb.unr::before{background:var(--coral);border:2px solid var(--panel)}
+.bub{border-radius:22px 22px 22px 6px}
+.bub.me{border-radius:22px 22px 6px 22px}
+@media (max-width:760px){
+  .dock{gap:4px;padding:8px 10px}
+  .dock .rb{width:46px;height:52px;border-radius:999px}
+  .mh2{border-radius:24px}
+}
 </style>
 </head>
 <body>
