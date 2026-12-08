@@ -179,7 +179,7 @@ input,select{border-radius:999px;padding:12px 18px}
 <div id="site" class="screen on">
  <nav class="snav"><a class="brand" href="#/"><i></i>Forum Live</a><div class="links"><a href="#/features">Features</a><a href="#/how">How it works</a><a href="#/about">About</a><a href="#/help">Help</a></div><span class="sp"></span><div id="navAuth"></div></nav>
  <section class="pg" id="p-home"><h1>Meet face to face, from any device.</h1><p class="lead">Forum Live is a private video meeting space for the Mekong Business Forum community. Start a call, send a link, and talk.</p>
-  <div class="row2"><button class="btn" id="hStart" type="button">Start a meeting</button><input id="hCode" placeholder="Room name" aria-label="Room name" maxlength="40"><button class="btn sec" id="hJoin" type="button">Join</button></div>
+  <div class="row2"><button class="btn" id="hStart" type="button">Join the meeting</button></div>
   <div class="cards"><div class="card"><h3>Video and voice</h3><p>Group calls in your browser. No app to install.</p></div><div class="card"><h3>Works on phone and PC</h3><p>Open the link on any recent browser.</p></div><div class="card"><h3>Built for events</h3><p>Chat, reactions, raise hand and screen sharing in one room.</p></div></div></section>
  <section class="pg" id="p-features" hidden><h1>Features</h1><p class="lead">Everything you need for a live session, nothing you don’t.</p>
   <div class="cards"><div class="card"><h3>Gallery and speaker view</h3><p>See everyone, or focus on whoever is talking. Click a tile to pin it.</p></div><div class="card"><h3>Screen sharing</h3><p>Share a window or your whole screen on computers.</p></div><div class="card"><h3>Live chat</h3><p>Message the whole room while you talk.</p></div><div class="card"><h3>Reactions and raise hand</h3><p>Respond without interrupting.</p></div><div class="card"><h3>Avatars</h3><p>Pick an emoji, colour and frame. It shows when your camera is off.</p></div><div class="card"><h3>Room passwords</h3><p>Organizers can require a password to enter.</p></div><div class="card"><h3>Accounts and settings</h3><p>Save your name, avatar and call preferences.</p></div><div class="card"><h3>Camera and mic check</h3><p>Test your devices before you join.</p></div></div></section>
@@ -201,7 +201,7 @@ input,select{border-radius:999px;padding:12px 18px}
    <div class="row2"><button class="btn sec" id="so_b" type="button">Sign out</button><button class="btn red" id="del_b" type="button">Delete account</button></div></div></div>
   <h2>Appearance</h2><label class="tgl">Theme<select id="st_theme"><option value="system">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <h2>Meetings</h2><label class="tgl">Join with microphone off<input type="checkbox" id="st_mute"></label><label class="tgl">Join with camera off<input type="checkbox" id="st_cam"></label><label class="tgl">Mirror my own video<input type="checkbox" id="st_mirror"></label><label class="tgl">Noise suppression<input type="checkbox" id="st_noise"></label><label class="tgl">Sound for new chat messages<input type="checkbox" id="st_sound"></label>
-  <label class="tgl">Video quality<select id="st_q"><option value="360">Data saver (360p)</option><option value="540">Standard (540p)</option><option value="720">HD (720p)</option></select></label><label class="tgl">Default room name<input id="st_room" maxlength="40" placeholder="main" style="width:180px"></label><div class="ok" id="st_msg" role="status"></div></section>
+  <label class="tgl">Video quality<select id="st_q"><option value="360">Data saver (360p)</option><option value="540">Standard (540p)</option><option value="720">HD (720p)</option></select></label><div class="ok" id="st_msg" role="status"></div></section>
 </div>
 
 <main id="lobby" class="screen">
@@ -211,14 +211,14 @@ input,select{border-radius:999px;padding:12px 18px}
     <a class="back" href="#/">← Back to home</a>
     <h1>Ready to join?</h1>
     <p>Mekong Business Forum 2027, live room</p>
-    <label>Your name<input id="nm" placeholder="Enter your name" autocomplete="name" maxlength="40"></label>
+    <label>Your name (required)<input id="nm" placeholder="Enter your name to join" autocomplete="name" maxlength="40" required aria-required="true"></label>
     <div class="avp"><div class="al">Your avatar</div><div class="sws" id="ae"></div><div class="sws" id="ac"></div><div class="sws" id="af"></div></div>
-    <label>Meeting room<input id="rm" maxlength="40" autocomplete="off"></label><label id="pwl" hidden>Password<input id="pw" type="password" autocomplete="off"></label>
+    <div style="display:none"><input id="rm" value="main" readonly tabindex="-1"><label id="pwl" hidden><input id="pw" type="password" tabindex="-1"></label></div>
     <button class="go sec" id="en" type="button">Enable camera and microphone</button>
     <label>Camera<select id="selc"></select></label>
     <label>Microphone<select id="selm"></select></label>
     <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
-    <button class="go" id="go">Join now</button>
+    <button class="go" id="go" disabled>Join now</button>
     <button class="go sec" id="inv" type="button" style="margin-top:10px">Copy invite link</button>
     <div class="st" id="lst" role="status"></div>
   </div>
@@ -408,7 +408,9 @@ function makeRoom(name,key){
   close:function(){if(es)es.close()}}
 }
 async function join(){
- var st=$('lst'),name=clean($('rm').value)||'main',key=$('pw').value,g=$('go');g.disabled=true;
+ var st=$('lst'),name='main',key=$('pw').value,g=$('go');
+ if(!$('nm').value.trim()){st.textContent='Please write your name to join.';$('nm').focus();g.disabled=true;return}
+ g.disabled=true;
  try{var r=await fetch(API+'/check?room='+encodeURIComponent(name)+'&key='+encodeURIComponent(key)+(AUTH.tok?'&t='+encodeURIComponent(AUTH.tok):''));
   if(r.status===401){var je={};try{je=await r.json()}catch(e){}if(je.error==='login'){AFTER='#/join';location.hash='#/signin';g.disabled=false;return}st.textContent='Wrong password.';g.disabled=false;return}
   if(r.status===503){st.textContent='This meeting is full.';g.disabled=false;return}
@@ -502,26 +504,27 @@ function setAuth(tok,user){AUTH.tok=tok;AUTH.user=user;try{localStorage.setItem(
  saveLocal();applySettings();navAuth()}
 function signOut(){AUTH.tok=null;AUTH.user=null;try{localStorage.removeItem('fl_tok')}catch(e){}navAuth();location.hash='#/'}
 var PAGES=['home','features','how','about','help','signin','signup','settings'];
+function chkName(){var ok=!!$('nm').value.trim();$('go').disabled=!ok;if(ok&&/name/i.test($('lst').textContent))$('lst').textContent=''}
 function route(){if(joined)return;var h=(location.hash||'#/').replace(/^#\/?/,'').split('?')[0]||'home';
  if(h==='join'){if(REQ&&!AUTH.user){AFTER='#/join';location.hash='#/signin';return}
-  show('lobby');micOn=!S.joinMuted;camOn=!S.joinCamOff;$('rm').value=$('rm').value||clean(qs.get('room'))||clean(S.defRoom)||'main';if(!$('nm').value)$('nm').value=AUTH.user?AUTH.user.name:'';icons();if(!stream)getMedia();return}
+  show('lobby');micOn=!S.joinMuted;camOn=!S.joinCamOff;$('rm').value='main';if(!$('nm').value)$('nm').value=AUTH.user?AUTH.user.name:'';chkName();icons();if(!stream)getMedia();return}
  stopStream();if(PAGES.indexOf(h)<0)h='home';if(h==='settings')fillSettings();
  PAGES.forEach(function(p){$('p-'+p).hidden=p!==h});show('site');$('site').scrollTop=0}
 function fillSettings(){$('st_guest').hidden=!!AUTH.user;$('st_acct').hidden=!AUTH.user;if(AUTH.user){$('st_name').value=AUTH.user.name;$('st_email').textContent=AUTH.user.email}
- $('st_theme').value=S.theme;$('st_mute').checked=!!S.joinMuted;$('st_cam').checked=!!S.joinCamOff;$('st_mirror').checked=S.mirror!==false;$('st_noise').checked=!!S.noise;$('st_sound').checked=!!S.sound;$('st_q').value=S.quality;$('st_room').value=S.defRoom||''}
-function saveSet(){S={theme:$('st_theme').value,joinMuted:$('st_mute').checked,joinCamOff:$('st_cam').checked,mirror:$('st_mirror').checked,noise:$('st_noise').checked,sound:$('st_sound').checked,quality:$('st_q').value,defRoom:clean($('st_room').value)};saveLocal();applySettings();syncSettings();$('st_msg').textContent='Saved'}
+ $('st_theme').value=S.theme;$('st_mute').checked=!!S.joinMuted;$('st_cam').checked=!!S.joinCamOff;$('st_mirror').checked=S.mirror!==false;$('st_noise').checked=!!S.noise;$('st_sound').checked=!!S.sound;$('st_q').value=S.quality}
+function saveSet(){S={theme:$('st_theme').value,joinMuted:$('st_mute').checked,joinCamOff:$('st_cam').checked,mirror:$('st_mirror').checked,noise:$('st_noise').checked,sound:$('st_sound').checked,quality:$('st_q').value};saveLocal();applySettings();syncSettings();$('st_msg').textContent='Saved'}
 function bootSite(){
  applySettings();navAuth();
- ['st_theme','st_mute','st_cam','st_mirror','st_noise','st_sound','st_q'].forEach(function(i){$(i).onchange=saveSet});$('st_room').oninput=saveSet;
- $('hStart').onclick=function(){$('rm').value='mtg-'+Math.random().toString(36).slice(2,8);location.hash='#/join'};
- $('hJoin').onclick=function(){var c=clean($('hCode').value);if(!c){$('hCode').focus();return}$('rm').value=c;location.hash='#/join'};
+ ['st_theme','st_mute','st_cam','st_mirror','st_noise','st_sound','st_q'].forEach(function(i){$(i).onchange=saveSet});
+ $('hStart').onclick=function(){location.hash='#/join'};
+ $('nm').addEventListener('input',chkName);
  $('fsi').onsubmit=async function(e){e.preventDefault();$('si_x').textContent='';try{var j=await api('/api/login',{email:$('si_e').value,password:$('si_p').value});setAuth(j.token,j.user);$('si_p').value='';location.hash=AFTER;AFTER='#/'}catch(x){$('si_x').textContent=x.message}};
  $('fsu').onsubmit=async function(e){e.preventDefault();$('su_x').textContent='';if($('su_p').value!==$('su_c').value){$('su_x').textContent='Passwords don’t match.';return}try{var j=await api('/api/signup',{name:$('su_n').value,email:$('su_e').value,password:$('su_p').value});setAuth(j.token,j.user);$('su_p').value=$('su_c').value='';syncSettings();location.hash=AFTER==='#/'?'#/settings':AFTER;AFTER='#/'}catch(x){$('su_x').textContent=x.message}};
  $('st_ns').onclick=async function(){try{var j=await api('/api/profile',{name:$('st_name').value});AUTH.user=j.user;navAuth();$('ac_x').textContent='';$('st_msg').textContent='Name saved'}catch(x){$('ac_x').textContent=x.message}};
  $('pw_b').onclick=async function(){try{await api('/api/password',{old:$('pw_o').value,new:$('pw_n').value});$('pw_o').value=$('pw_n').value='';$('ac_x').textContent='';$('st_msg').textContent='Password changed'}catch(x){$('ac_x').textContent=x.message}};
  $('so_b').onclick=signOut;
  $('del_b').onclick=async function(){if(this.dataset.c!=='1'){this.dataset.c='1';this.textContent='Click again to delete forever';return}try{await api('/api/delete',{});signOut()}catch(x){$('ac_x').textContent=x.message}this.dataset.c='';this.textContent='Delete account'};
- fetch(API+'/config').then(function(r){return r.json()}).then(function(c){REQ=!!c.requireLogin;$('pwl').hidden=!c.protected;route()}).catch(function(){route()});
+ fetch(API+'/config').then(function(r){return r.json()}).then(function(c){REQ=false;$('pwl').hidden=!c.protected;route()}).catch(function(){route()});
  if(AUTH.tok)api('/api/me').then(function(j){setAuth(AUTH.tok,j.user);route()}).catch(function(){AUTH.tok=null;try{localStorage.removeItem('fl_tok')}catch(e){}navAuth()});
  window.addEventListener('hashchange',route);
  if(qs.get('room')&&!location.hash)location.hash='#/join';else route();
